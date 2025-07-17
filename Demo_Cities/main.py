@@ -1,4 +1,4 @@
 from Cities_OOP import CityVectorAnalysis
 
-analyzer = CityVectorAnalysis('City_Dataset.csv')
+analyzer = CityVectorAnalysis('Demo_Cities/City_Dataset.csv')
 analyzer.plot()
