@@ -1,6 +1,6 @@
 from logger import LoggerFactory
 import dash
-from dash import dcc, html
+from dash import dcc, html, dash_table
 import plotly.express as px
 import pandas as pd
 from pvm_utils import compute_pvm_metrics
@@ -51,7 +51,6 @@ class PVMAnalyzer:
             size_max=30
         )
 
-        # Update plot layout
         self.fig.update_layout(
             scene=dict(
                 xaxis_title='Price Effect (USD)',
@@ -67,10 +66,42 @@ class PVMAnalyzer:
 
     def setup_dash(self):
         self.logger.info("Setting up Dash app layout")
+
+        # Prepare summary table DataFrame
+        summary_df = self.df[[
+            'Product', 
+            'Revenue_Previous_Year', 
+            'Price_Effect', 
+            'Volume_Effect', 
+            'Mix_Effect', 
+            'Revenue_Current_Year'
+        ]].copy()
+
+        summary_df.rename(columns={
+            'Revenue_Previous_Year': 'Prior Revenue',  
+            'Revenue_Current_Year': 'Actual Revenue'
+        }, inplace=True)
+
+
+        # Format numeric columns for pretty display
+        for col in ['Prior Revenue', 'Price_Effect', 'Volume_Effect', 'Mix_Effect', 'Actual Revenue']:
+            summary_df[col] = summary_df[col].apply(lambda x: f"${x:,.2f}")
+
         self.app = dash.Dash(__name__)
         self.app.layout = html.Div([
             html.H1("PVM 3D Analysis Dashboard"),
             html.Div(f"Total Revenue Current Year: ${self.total_revenue_current:,.2f}", style={'margin': '10px 0'}),
+
+            dash_table.DataTable(
+                columns=[{"name": i, "id": i} for i in summary_df.columns],
+                data=summary_df.to_dict('records'),
+                style_table={'overflowX': 'auto'},
+                style_cell={'textAlign': 'center', 'padding': '5px'},
+                style_header={'backgroundColor': 'lightgrey', 'fontWeight': 'bold'}
+            ),
+
+            html.Br(),
+
             dcc.Graph(figure=self.fig)
         ])
 
