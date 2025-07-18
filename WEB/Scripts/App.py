@@ -2,6 +2,7 @@ from logger import LoggerFactory
 import dash
 from dash import dcc, html, dash_table
 import plotly.express as px
+import plotly.graph_objects as go
 import pandas as pd
 from pvm_utils import compute_pvm_metrics
 
@@ -38,8 +39,10 @@ class PVMAnalyzer:
         self.df['Color'] = self.df['YoY_Positive'].apply(lambda x: 'green' if x else 'red')
 
     def create_figure(self):
-        self.logger.info("Creating 3D scatter plot")
-        self.fig = px.scatter_3d(
+        self.logger.info("Creating 3D scatter plot with direction vectors")
+
+        # Основной scatter plot
+        scatter = px.scatter_3d(
             self.df,
             x='Price_Effect',
             y='Volume_Effect',
@@ -51,7 +54,21 @@ class PVMAnalyzer:
             size_max=30
         )
 
-        self.fig.update_layout(
+        fig = go.Figure(data=scatter.data)
+
+        # Добавляем векторы от (0,0,0) до каждой точки
+        for _, row in self.df.iterrows():
+            fig.add_trace(go.Scatter3d(
+                x=[0, row['Price_Effect']],
+                y=[0, row['Volume_Effect']],
+                z=[0, row['Mix_Effect']],
+                mode='lines',
+                line=dict(color='gray', width=2),
+                showlegend=False
+            ))
+
+        # Layout настройки
+        fig.update_layout(
             scene=dict(
                 xaxis_title='Price Effect (USD)',
                 yaxis_title='Volume Effect (USD)',
@@ -60,9 +77,11 @@ class PVMAnalyzer:
                 yaxis=dict(showspikes=False, zeroline=True, showline=True, mirror=True),
                 zaxis=dict(showspikes=False, zeroline=True, showline=True, mirror=True),
             ),
-            title='PVM 3D Analysis',
+            title='PVM 3D Analysis with Direction Vectors',
             margin=dict(l=0, r=0, b=0, t=40)
         )
+
+        self.fig = fig
 
     def setup_dash(self):
         self.logger.info("Setting up Dash app layout")
