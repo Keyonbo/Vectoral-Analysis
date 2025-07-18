@@ -1,3 +1,8 @@
+from logger import LoggerFactory
+
+logger = LoggerFactory.get_logger("AppLogger")
+logger.info("Запуск App.py...")
+
 import dash
 from dash import dcc, html
 import plotly.express as px
@@ -5,6 +10,7 @@ import pandas as pd
 import numpy as np
 
 # ==== MOCK DATA ====
+logger.info("Генерация mock данных для графика")
 np.random.seed(42)
 n = 10
 df = pd.DataFrame({
@@ -13,8 +19,10 @@ df = pd.DataFrame({
     'Volume_Effect': np.random.uniform(-20, 20, n),
     'Mix_Effect': np.random.uniform(-5, 5, n)
 })
+logger.info(f"Данные сгенерированы: {n} строк")
 
 # ==== Plotly 3D scatter ====
+logger.info("Создание 3D scatter графика")
 fig = px.scatter_3d(
     df,
     x='Price_Effect',
@@ -50,4 +58,6 @@ app.layout = html.Div([
 ])
 
 if __name__ == '__main__':
+    logger.info("Запускаем веб-сервер Dash на http://localhost:8050")
     app.run(debug=True, port=8050)
+    logger.info("Веб-сервер Dash завершил работу")
