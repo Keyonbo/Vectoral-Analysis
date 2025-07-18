@@ -1,5 +1,6 @@
 import logging
 import os
+import sys
 
 class LoggerFactory:
     @staticmethod
@@ -12,14 +13,15 @@ class LoggerFactory:
 
             formatter = logging.Formatter('[%(asctime)s] [%(levelname)s] %(message)s')
 
-            # Console handler
-            ch = logging.StreamHandler()
+            # Console handler (UTF-8 explicitly)
+            ch = logging.StreamHandler(stream=sys.stdout)
             ch.setLevel(level)
             ch.setFormatter(formatter)
+            ch.stream.reconfigure(encoding='utf-8')  # <== ВАЖНО
             logger.addHandler(ch)
 
             # File handler
-            fh = logging.FileHandler(log_file)
+            fh = logging.FileHandler(log_file, encoding='utf-8')
             fh.setLevel(level)
             fh.setFormatter(formatter)
             logger.addHandler(fh)
