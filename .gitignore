@@ -1,0 +1,46 @@
+# --------------------
+# Python
+# --------------------
+__pycache__/
+*.py[cod]
+*.egg
+*.egg-info/
+dist/
+build/
+
+# --------------------
+# Virtual environments
+# --------------------
+.venv/
+env/
+venv/
+
+# --------------------
+# IDE / Editor config
+# --------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --------------------
+# Logs
+# --------------------
+logs/
+*.log
+
+# --------------------
+# Jupyter Notebook
+# --------------------
+.ipynb_checkpoints/
+
+# --------------------
+# OS-specific junk
+# --------------------
+.DS_Store
+Thumbs.db
+
+# --------------------
+# Backup files
+# --------------------
+*.bak
